@@ -69,7 +69,7 @@ dsh plugin --profile web add github:y123546/dsh-computer-use-bg
 
 ## 工具
 
-> **v0.15.0 新增 — 操作动画（操作落点标记）**：`browser_click` 点击返回的截图里叠加一个红色圆环 + 十字准星，标出点击落点；`browser_type` 输入后则标出焦点元素中心；`desktop_shot` 可选 `mark: {x, y}` 在原生窗口截图同一点叠加相同标记（客户端像素坐标，即 desktop_act 的 x/y）。让"操作落在哪"可见（等价于官方 Computer Use 的操作动画）。浏览器侧标记只活在截图瞬间、DOM 不留痕；桌面侧直接在像素上画。对 `ref` / 文字 / 坐标点击、带 `ref`/`target` 或无坐标的 `type`、以及任意窗口截图都生效。
+> **v0.15.0 新增 — 操作动画（操作落点标记）**：`browser_click` 点击返回的截图里叠加一个红色圆环 + 十字准星，标出点击落点；`browser_type` 输入后则标出焦点元素中心；`desktop_shot` 可选 `mark: {x, y}` 在原生窗口截图同一点叠加相同标记（客户端像素坐标，即 desktop_act 的 x/y）；`desktop_act` 点 `screenshot: true` 则点击后抓一张带红圈标记的窗口图返回。让"操作落在哪"可见（等价于官方 Computer Use 的操作动画）。浏览器侧标记只活在截图瞬间、DOM 不留痕；桌面侧直接在像素上画。对 `ref` / 文字 / 坐标点击、带 `ref`/`target` 或无坐标的 `type`、以及任意窗口截图都生效。
 
 | 工具 | 作用 |
 |---|---|
