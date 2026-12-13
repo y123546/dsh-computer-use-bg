@@ -493,7 +493,7 @@ def grab_stable(hwnd, client_only=True):
     return second if pixels.colours(second) > pixels.colours(shot) else shot
 
 
-def capture(hwnd, path, client_only=True, grid=False, mark=None):
+def capture(hwnd, path, client_only=True, grid=False, mark=None, boxes=None):
     """
     Draw a window into a bitmap without showing it, optionally with a ruler on top.
 
@@ -513,6 +513,14 @@ def capture(hwnd, path, client_only=True, grid=False, mark=None):
         # a red ring + crosshair at (x, y) in this window's client pixels.
         rx, ry = int(mark.get('x', 0)), int(mark.get('y', 0))
         rgb = pixels.draw_marker(shot['width'], shot['height'], rgb, rx, ry)
+    if boxes:
+        # Control-frame highlight: one box outline per control rect, so the image
+        # shows where each semantic element actually sits (2c).
+        for rect in boxes:
+            try:
+                rgb = pixels.draw_box(shot['width'], shot['height'], rgb, rect)
+            except TypeError:
+                continue
     pixels.write_png(path, shot['width'], shot['height'], rgb)
     return {
         'path': path,
@@ -1332,7 +1340,7 @@ def handle(payload, isolated=None):
         return find_in_window(hwnd, payload)
     if cmd == 'shot':
         hwnd = parse_id(payload.get('window'))
-        return capture(hwnd, payload['path'], payload.get('clientOnly', True), bool(payload.get('grid')), mark=payload.get('mark'))
+        return capture(hwnd, payload['path'], payload.get('clientOnly', True), bool(payload.get('grid')), mark=payload.get('mark'), boxes=payload.get('boxes'))
     if cmd == 'act':
         return handle_act(payload, isolated)
     if cmd == 'launch':

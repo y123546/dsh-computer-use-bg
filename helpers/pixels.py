@@ -260,6 +260,34 @@ def draw_marker(width, height, rgb, x, y, r=12):
     return bytes(pixels)
 
 
+# Border colour for control-frame highlighting (2c: bounding boxes over controls).
+BOX_LINE = (30, 200, 255)
+
+
+def draw_box(width, height, rgb, rect, thickness=2, colour=BOX_LINE):
+    """
+    Overlay a rectangle outline for one control's client pixel rect (from UIA
+    describe). rgb is a bytes triple buffer; returns the same shape as draw_grid.
+    rect keys: left/top/width/height (same shape desk tree serialises). Values are
+    clamped to the image so a control hanging off an edge still draws its visible part.
+    """
+    pixels = bytearray(rgb)
+    left = max(0, int(rect.get('left', 0)))
+    top = max(0, int(rect.get('top', 0)))
+    right = min(width - 1, left + int(rect.get('width', 0)) - 1)
+    bottom = min(height - 1, top + int(rect.get('height', 0)) - 1)
+    if right <= left or bottom <= top:
+        return bytes(pixels)
+    for b in range(max(1, thickness)):
+        for x in range(left, right + 1):
+            _put(pixels, width, height, x, top + b, colour)
+            _put(pixels, width, height, x, bottom - b, colour)
+        for y in range(top, bottom + 1):
+            _put(pixels, width, height, left + b, y, colour)
+            _put(pixels, width, height, right - b, y, colour)
+    return bytes(pixels)
+
+
 def colours(shot, step=8, ceiling=64):
     """
     How many distinct colours a coarse sweep finds.
