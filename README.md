@@ -65,7 +65,21 @@ dsh plugin --profile web add github:y123546/dsh-computer-use-bg
     desktopIsolated: true # desktop_launch 默认把程序放到隔离桌面（看不见、抢不到焦点）
     shotDir: ''           # 留空用 <DSH_HOME>/dsh-computer-use-bg/shots
     enabled: true         # false = 一个工具都不注册（硬开关）
+    allowProcesses: []    # 桌面平面白名单（进程名，可带 * 通配）；空 = 不限制
+    denyProcesses: []     # 桌面平面黑名单，优先于白名单；如 ["WeChat", "bank*"]
 ```
+
+### 桌面权限门（v0.15.0）
+
+`allowProcesses` / `denyProcesses` 是官方 Computer Use「应用授权」的配置级等价物：
+`desktop_act` / `desktop_tree` / `desktop_shot` / `desktop_find` / `clipboard(write)` 在动手前
+都会先解析目标窗口的进程名，命中 deny 或不在 allow 里就**拒绝并说明原因**，不会执行任何操作。
+
+- `denyProcesses` 优先：写进去的应用永远不能碰（网银、聊天软件这类）
+- `allowProcesses` 非空时变成白名单：只允许列表内的应用
+- 两者都空 = 不限制（保持旧行为）
+- 匹配大小写不敏感、可带或不带 `.exe`、支持 `*` 通配（`bank*` 匹配 BankOfChina）
+- 配了 deny 但无法识别进程时**失败关闭**（拒绝），不会放行来路不明的窗口
 
 ## 工具
 
