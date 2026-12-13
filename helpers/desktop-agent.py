@@ -493,7 +493,7 @@ def grab_stable(hwnd, client_only=True):
     return second if pixels.colours(second) > pixels.colours(shot) else shot
 
 
-def capture(hwnd, path, client_only=True, grid=False):
+def capture(hwnd, path, client_only=True, grid=False, mark=None):
     """
     Draw a window into a bitmap without showing it, optionally with a ruler on top.
 
@@ -508,6 +508,11 @@ def capture(hwnd, path, client_only=True, grid=False):
         # The ruler exists for the case with no accessibility tree: estimating a pixel
         # from a bare rectangle is guesswork, estimating it off tick marks is not.
         rgb = pixels.draw_grid(shot['width'], shot['height'], rgb)
+    if mark:
+        # Mark exactly where an agent action landed (operation-animation equivalent):
+        # a red ring + crosshair at (x, y) in this window's client pixels.
+        rx, ry = int(mark.get('x', 0)), int(mark.get('y', 0))
+        rgb = pixels.draw_marker(shot['width'], shot['height'], rgb, rx, ry)
     pixels.write_png(path, shot['width'], shot['height'], rgb)
     return {
         'path': path,
@@ -519,6 +524,7 @@ def capture(hwnd, path, client_only=True, grid=False):
         # with nothing rendered still reports True and hands back one flat colour.
         'colours': pixels.colours(shot),
         'grid': bool(grid),
+        'mark': bool(mark),
         'clientOrigin': client_origin(hwnd),
     }
 
@@ -1326,7 +1332,7 @@ def handle(payload, isolated=None):
         return find_in_window(hwnd, payload)
     if cmd == 'shot':
         hwnd = parse_id(payload.get('window'))
-        return capture(hwnd, payload['path'], payload.get('clientOnly', True), bool(payload.get('grid')))
+        return capture(hwnd, payload['path'], payload.get('clientOnly', True), bool(payload.get('grid')), mark=payload.get('mark'))
     if cmd == 'act':
         return handle_act(payload, isolated)
     if cmd == 'launch':

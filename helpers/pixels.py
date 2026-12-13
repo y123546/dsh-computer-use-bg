@@ -223,6 +223,43 @@ def draw_grid(width, height, rgb, step=100):
     return bytes(pixels)
 
 
+# Fill a red ring + white crosshair at an exact click/point coordinate, so the
+# image the model sees marks where an agent action landed (the desktop-plane
+# equivalent of the official Computer Use operation animation).
+MARK_RING = (255, 45, 30)
+MARK_FILL = (255, 255, 255)
+
+
+def draw_marker(width, height, rgb, x, y, r=12):
+    """
+    Overlay a ring + crosshair centred on (x, y). Coordinates are in the same
+    client-pixel space the capture's screenshot uses, so the mark lands exactly on
+    the pixel a click/read addressed.
+    """
+    pixels = bytearray(rgb)
+    # Crosshair (two bars through the centre, white, behind the ring) — reads as
+    # "this exact point", and survives scaled-down thumbnails.
+    bar = 9
+    for dy in range(-bar, bar + 1):
+        _put(pixels, width, height, x + dy, y, MARK_FILL)
+        _put(pixels, width, height, x, y + dy, MARK_FILL)
+    # Ring (a filled red circle with a lightened centre) — the same visual language
+    # as the browser-plane virtual pointer.
+    rr = r * r
+    for py in range(-r, r + 1):
+        for px in range(-r, r + 1):
+            d2 = px * px + py * py
+            # solid enough if inside the ring band; keep the centre open (crosshair carries it)
+            if rr * 0.65 <= d2 <= rr:
+                _put(pixels, width, height, x + px, y + py, MARK_RING)
+    # Centre dot, on top of the crosshair intersection.
+    for dy in range(-2, 3):
+        for dx in range(-2, 3):
+            if dx * dx + dy * dy <= 2:
+                _put(pixels, width, height, x + dx, y + dy, MARK_RING)
+    return bytes(pixels)
+
+
 def colours(shot, step=8, ceiling=64):
     """
     How many distinct colours a coarse sweep finds.
