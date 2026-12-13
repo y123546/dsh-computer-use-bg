@@ -69,6 +69,8 @@ dsh plugin --profile web add github:y123546/dsh-computer-use-bg
 
 ## 工具
 
+> **v0.15.0 新增 — 操作动画（虚拟指针标记）**：`browser_click` 点击返回的截图里会叠加一个红色圆环 + 十字准星，标出点击落点（等价于官方 Computer Use 的操作动画，让"点在哪"一眼可见）。标记只活在截图瞬间，页面不留任何 DOM 痕迹。对 `ref` / 文字 / 坐标点击都生效。
+
 | 工具 | 作用 |
 |---|---|
 | `computer_use_doctor` | 自检：Node 版本、浏览器路径、端口、profile、页面是否应答。**出问题先跑这个** |
